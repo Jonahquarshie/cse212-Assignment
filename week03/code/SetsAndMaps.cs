@@ -1,4 +1,8 @@
+using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Runtime.CompilerServices;
+
+
 
 public static class SetsAndMaps
 {
@@ -21,8 +25,24 @@ public static class SetsAndMaps
     /// <param name="words">An array of 2-character words (lowercase, no duplicates)</param>
     public static string[] FindPairs(string[] words)
     {
-        // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
+        var seen = new HashSet<string>();
+        var results = new List<string>();
+
+        foreach (var word in words)
+        {
+            string reversed = word.Substring(1, 1) + word.Substring(0, 1);
+
+            if (seen.Contains(reversed))
+            {
+                results.Add($"{word} & {reversed}");
+            }
+            else
+            {
+                seen.Add(word);
+            }
+        }
+
+        return results.ToArray();
     }
 
     /// <summary>
@@ -42,7 +62,16 @@ public static class SetsAndMaps
         foreach (var line in File.ReadLines(filename))
         {
             var fields = line.Split(",");
-            // TODO Problem 2 - ADD YOUR CODE HERE
+            string degree = fields.ElementAt(3).Trim();
+
+            if (degrees.ContainsKey(degree))
+            {
+                degrees[degree]++;
+            }
+            else
+            {
+                degrees[degree] = 1;
+            }
         }
 
         return degrees;
@@ -65,10 +94,38 @@ public static class SetsAndMaps
     /// using the [] notation.
     /// </summary>
     public static bool IsAnagram(string word1, string word2)
+{
+    var letterCounts = new Dictionary<char, int>();
+    int count1 = 0;
+    int count2 = 0;
+
+    foreach (char c in word1)
     {
-        // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+        if (c == ' ') continue;
+        char lower = c >= 'A' && c <= 'Z' ? (char)(c + 32) : c;
+        count1++;
+
+        ref int val = ref CollectionsMarshal.GetValueRefOrAddDefault(letterCounts, lower, out _);
+        val++;
     }
+
+    foreach (char c in word2)
+    {
+        if (c == ' ') continue;
+        char lower = c >= 'A' && c <= 'Z' ? (char)(c + 32) : c;
+        count2++;
+
+        ref int val = ref CollectionsMarshal.GetValueRefOrNullRef(letterCounts, lower);
+        if (Unsafe.IsNullRef(ref val) || val == 0)
+        {
+            return false;
+        }
+        val--;
+    }
+
+    return count1 == count2;
+}
+
 
     /// <summary>
     /// This function will read JSON (Javascript Object Notation) data from the 
@@ -101,6 +158,31 @@ public static class SetsAndMaps
         // on those classes so that the call to Deserialize above works properly.
         // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
         // 3. Return an array of these string descriptions.
-        return [];
+        var summaries = new List<string>();
+        if (featureCollection?.Features != null)
+        {
+            foreach (var feature in featureCollection.Features)
+            {
+                summaries.Add($"{feature.Properties.Place} - Mag {feature.Properties.Mag}");
+            }
+        }
+
+        return summaries.ToArray();
+    }
+
+    public class FeatureCollection
+    {
+        public List<Feature> Features { get; set; } = new();
+    }
+
+    public class Feature
+    {
+        public Properties Properties { get; set; } = new();
+    }
+
+    public class Properties
+    {
+        public string Place { get; set; } = "";
+        public double? Mag { get; set; }
     }
 }
