@@ -186,7 +186,7 @@ if (remember.ContainsKey(s))
 
         // Explore all 4 directions
         if (maze.IsValidMove(currPath, x + 1, y))
-            SolveMaze(results, maze, x + 1, y, currPath);
+            SolveMaze(results, maze, x + 1, y, currPath) ;
 
         if (maze.IsValidMove(currPath, x, y + 1))
             SolveMaze(results, maze, x, y + 1, currPath);
